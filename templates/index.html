@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>WEB</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #e3f2fd;
+      }
+      .container {
+        margin-top: 50px;
+        max-width: 1200px;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .container img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+      }
+
+      /* Làm phần text bên phải lớn hơn */
+      .prediction-text {
+        font-size: 1.7rem; /* chữ lớn hơn */
+        font-weight: 700;
+      }
+
+      .caption-text {
+        font-size: 1.3rem;
+        line-height: 1.6;
+      }
+
+      /* Tăng khoảng cách giữa hai phần */
+      .result-right {
+        padding-left: 30px;
+      }
+
+      @media (max-width: 768px) {
+        .result-right {
+          padding-left: 0;
+          margin-top: 20px;
+        }
+      }
+
+      .header-wrapper {
+        width: 100%;
+        position: relative;
+        background: rgb(116, 213, 230);
+        padding: 10px 0;
+      }
+
+      .header-full {
+        width: 100%;
+        height: 150px;
+        padding-left: 90px;
+        object-fit: contain;
+      }
+
+      .header-logo {
+        position: absolute;
+        left: 20px; /* sát lề trái */
+        top: 50%;
+        transform: translateY(-50%); /* căn giữa theo chiều dọc */
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+      }
+
+      .footer {
+        width: 100%;
+        background: #74d5e6;
+        color: #003c46;
+        text-align: center;
+        padding: 15px 10px;
+        font-size: 1rem;
+        margin-top: auto; /* thêm dòng này */
+        border-top: 3px solid #57b7c7;
+      }
+      .footer a {
+        color: #003c46;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .footer a:hover {
+        text-decoration: underline;
+      }
+
+      .nav-link {
+        color: black !important;
+        font-weight: bold;
+        padding-left: 18px;
+        padding-right: 18px;
+        border-radius: 8px;
+      }
+
+      /* Khi chọn → chữ trắng + nền xanh đậm */
+      .active-link {
+        color: white !important;
+        background-color: #007b8f !important;
+      }
+
+      /* Hover nhẹ */
+      .nav-link:hover {
+        background-color: rgba(0, 0, 0, 0.1);
+      }
+    </style>
+    <meta http-equiv="Cache-Control" content="no-store" />
+  </head>
+
+  <body>
+    <div class="header-wrapper">
+      <img
+        src="{{ url_for('static', filename='header.jpg') }}"
+        class="header-full"
+        alt="Header"
+      />
+
+      <img
+        src="{{ url_for('static', filename='logo.png') }}"
+        class="header-logo"
+        alt="Logo"
+      />
+    </div>
+
+    <nav
+      class="navbar navbar-expand-lg"
+      style="background-color: rgb(116, 213, 230)"
+    >
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-dark" href="/">Trang chủ</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link fw-bold {% if request.path == '/' %}active-link{% endif %}"
+                href="/"
+              >
+                Chuẩn đoán
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a
+                class="nav-link fw-bold {% if request.path == '/view-reports' %}active-link{% endif %}"
+                href="/view-reports"
+              >
+                Bảng kết quả
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container text-center">
+      <h1 class="mb-4">PHÁT HIỆN VIÊM PHỔI</h1>
+
+      <form
+        class="p-3"
+        action="/predict"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        <input class="form-control" type="file" name="imagefile" />
+        <input class="btn btn-primary mt-3" type="submit" value="Chuẩn đoán" />
+      </form>
+
+      {% if image_path %}
+      <div class="row mt-4 align-items-center">
+        <!-- Ảnh bên trái -->
+        <div class="col-md-6 text-center">
+          <img src="{{ image_path }}" class="uploaded-img" alt="Ảnh tải lên" />
+        </div>
+
+        <!-- Kết quả bên phải -->
+        <div class="col-md-6 text-start result-right">
+          {% if prediction %}
+          <h3 class="mt-2">Phát hiện bệnh:</h3>
+          <p class="prediction-text text-primary">{{ prediction }}</p>
+          {% endif %} {% if caption %}
+          <h3>Chuẩn đoán:</h3>
+          <p class="caption-text">{{ caption }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+  <div class="footer">
+    © 2025 Phát Hiện Viêm Phổi - Hệ Thống Hỗ Trợ Chẩn Đoán X-quang | Developed
+    by <a href="#">Đỗ Đăng Khoa - Nguyễn Xuân Thành</a>
+  </div>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Bảng Kết Quả Dự Đoán</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #e3f2fd;
+      }
+      .container {
+        margin-top: 50px;
+        max-width: 1200px;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      .table-responsive {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+      th,
+      td {
+        vertical-align: middle !important;
+        text-align: center;
+        word-wrap: break-word;
+      }
+      img {
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      /* HEADER */
+      .header-wrapper {
+        width: 100%;
+        position: relative;
+        background: rgb(116, 213, 230);
+        padding: 10px 0;
+      }
+
+      .header-full {
+        width: 100%;
+        height: 150px;
+        padding-left: 90px;
+        object-fit: contain;
+      }
+
+      .header-logo {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+      }
+
+      /* FOOTER */
+      .footer {
+        width: 100%;
+        background: #74d5e6;
+        color: #003c46;
+        text-align: center;
+        padding: 15px 10px;
+        font-size: 1rem;
+        margin-top: 40px;
+        border-top: 3px solid #57b7c7;
+      }
+      .footer a {
+        color: #003c46;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .footer a:hover {
+        text-decoration: underline;
+      }
+
+      .nav-link {
+        color: black !important;
+        font-weight: bold;
+        padding-left: 18px;
+        padding-right: 18px;
+        border-radius: 8px;
+      }
+
+      .active-link {
+        color: white !important;
+        background-color: #007b8f !important;
+      }
+
+      /* Hover nhẹ */
+      .nav-link:hover {
+        background-color: rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <div class="header-wrapper">
+      <img
+        src="{{ url_for('static', filename='header.jpg') }}"
+        class="header-full"
+        alt="Header"
+      />
+
+      <img
+        src="{{ url_for('static', filename='logo.png') }}"
+        class="header-logo"
+        alt="Logo"
+      />
+    </div>
+    <nav
+      class="navbar navbar-expand-lg"
+      style="background-color: rgb(116, 213, 230)"
+    >
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-dark" href="/">Trang chủ</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link fw-bold {% if request.path == '/' %}active-link{% endif %}"
+                href="/"
+              >
+                Chuẩn đoán
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a
+                class="nav-link fw-bold {% if request.path == '/view-reports' %}active-link{% endif %}"
+                href="/view-reports"
+              >
+                Bảng kết quả
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <h1 class="mb-4 text-center">Bảng Kết Quả Dự Đoán</h1>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>ID Bệnh Nhân</th>
+              <th>Report ID</th>
+              <th>Phát hiện</th>
+              <th>Chuẩn đoán</th>
+              <th>Ảnh</th>
+              <th>Ngày chuẩn đoán</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for group in reports %} {% set rowspan = group.reports|length %}
+            {% for rep in group.reports %}
+            <tr>
+              {% if loop.first %}
+              <td rowspan="{{ rowspan }}">{{ group.patient_id }}</td>
+              {% endif %}
+              <td>{{ rep.report_id }}</td>
+              <td>{{ rep.prediction }}</td>
+              <td>{{ rep.caption }}</td>
+              <td>
+                {% if rep.image %}
+                <img
+                  src="data:image/jpeg;base64,{{ rep.image }}"
+                  style="max-width: 100px; height: auto"
+                  alt="Ảnh"
+                />
+                {% else %} Không có ảnh {% endif %}
+              </td>
+              <td>{{ rep.created_at }}</td>
+            </tr>
+            {% endfor %} {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center mt-3">
+        <a
+          href="/export-all"
+          download="medical_reports.zip"
+          class="btn btn-success px-4"
+        >
+          Xuất báo cáo
+        </a>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      © 2025 Phát Hiện Viêm Phổi - Hệ Thống Hỗ Trợ Chẩn Đoán X-quang | Developed
+      by <a href="#">Đỗ Đăng Khoa - Nguyễn Xuân Thành</a>
+    </div>
+  </body>
+</html>
